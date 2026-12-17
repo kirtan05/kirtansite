@@ -1,177 +1,540 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PlayLink</title>
 <meta name="robots" content="noindex, nofollow">
-<style>
-  html, body { margin: 0; height: 100%; background: #0e0f12; color: #e6e6e6; font: 14px system-ui, sans-serif; overflow: hidden; }
-  #stage { position: absolute; inset: 0 0 48px 0; display: flex; align-items: center; justify-content: center; }
-  #screen { width: 100%; height: 100%; object-fit: contain; background: #000; outline: none; }
-  #stage.control #screen { cursor: crosshair; }
-  #cams { pointer-events: none; position: absolute; right: 12px; bottom: 60px; display: flex; flex-direction: column; gap: 8px; width: 200px; }
-  #cams video { width: 100%; border-radius: 8px; background: #222; box-shadow: 0 2px 10px #0008; }
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #16181d; }
-  button { padding: 7px 12px; border: 0; border-radius: 6px; background: #3a3e47; color: #fff; font-weight: 600; cursor: pointer; }
-  button.on { background: #16a34a; }
-  #status { flex: 1; color: #aaa; font-size: 13px; }
-  #join { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0e0f12; z-index: 5; }
-  #join button { font-size: 16px; padding: 12px 26px; background: #3b82f6; }
-  #join p { color: #999; max-width: 420px; text-align: center; margin: 0; }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231a73e8'/%3E%3Cpath fill='%23fff' transform='translate(3 3) scale(.75)' d='M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/play/meet.css">
 </head>
 <body>
-  <div id="join">
-    <h2 style="margin:0">Join the game</h2>
-    <p>Your browser will ask for camera and microphone. After that you'll see the game and can play.</p>
-    <button id="joinBtn">Join</button>
-  </div>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
+  <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M21 6.5l-4 4V7c0-.55-.45-1-1-1H9.82L21 17.18V6.5zM3.27 2L2 3.27 4.73 6H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.21 0 .39-.08.54-.18L19.73 21 21 19.73 3.27 2z"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
+  <symbol id="i-end" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-mood" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+  <symbol id="i-present" viewBox="0 0 24 24"><path d="M21 3H3c-1.11 0-2 .89-2 2v14c0 1.11.89 2 2 2h18c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 16.02H3V4.98h18v14.04zM10 12H8l4-4 4 4h-2v4h-4v-4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-tiles" viewBox="0 0 24 24"><path d="M16 20H2V4h14v16zm2-12h4V4h-4v4zm0 12h4v-4h-4v4zm0-6h4v-4h-4v4z"/></symbol>
+</svg>
 
-  <div id="stage"><video id="screen" autoplay playsinline tabindex="0"></video></div>
-  <div id="cams">
-    <video id="hostCam" autoplay playsinline></video>
-    <video id="myCam" autoplay playsinline muted></video>
+<!-- ============ pre-join ============ -->
+<div class="lobby" id="lobby">
+  <div class="brand"><svg viewBox="0 0 24 24"><use href="#i-pad"/></svg><span><b>Play</b>Link</span></div>
+  <div class="wrap">
+    <div class="preview">
+      <video id="preview" autoplay playsinline muted></video>
+      <div class="camoff hidden" id="previewOff">Camera is off</div>
+      <div class="who" id="previewName"></div>
+      <div class="toggles">
+        <button class="rb" id="pMic" data-tip="Turn off microphone"><svg class="i"><use href="#i-mic"/></svg></button>
+        <button class="rb" id="pCam" data-tip="Turn off camera"><svg class="i"><use href="#i-cam"/></svg></button>
+      </div>
+    </div>
+    <div class="side">
+      <h1 id="lobbyTitle">Ready to join?</h1>
+      <div class="who-here" id="whoHere">Checking who's here…</div>
+      <label class="field"><span>Your name</span><input id="nameIn" maxlength="30" placeholder="What's your name?" autocomplete="name"></label>
+      <div class="actions"><button class="pill" id="joinBtn">Join now</button></div>
+    </div>
   </div>
+</div>
 
-  <div id="bar">
-    <button id="ctrl">Click game to control</button>
-    <button id="mute">Mute mic</button>
-    <button id="camBtn">Camera off</button>
-    <button id="hideCams">Hide cams</button>
-    <button id="fs">Fullscreen</button>
-    <span id="status">Waiting...</span>
+<!-- ============ call ============ -->
+<div class="room" id="room">
+  <div class="stage" id="stage">
+    <div class="waiting" id="waiting"><svg class="i" style="width:40px;height:40px;fill:#5f6368"><use href="#i-present"/></svg><span>Waiting for the game…</span></div>
+    <video id="screen" autoplay playsinline tabindex="0"></video>
+    <div class="label hidden" id="stageLabel"><svg class="s"><use href="#i-present"/></svg><span></span></div>
   </div>
+  <div class="strip" id="strip">
+    <div class="tile camoff" id="hostTile">
+      <video id="hostCam" autoplay playsinline></video>
+      <div class="avatar"><div class="av">H</div></div>
+      <div class="status"><svg><use href="#i-mic-off"/></svg><div class="bars"><i></i><i></i><i></i></div></div>
+      <div class="name">Host</div>
+    </div>
+    <div class="tile self" id="selfTile">
+      <video id="myCam" autoplay playsinline muted></video>
+      <div class="avatar"><div class="av">Y</div></div>
+      <div class="status"><svg><use href="#i-mic-off"/></svg><div class="bars"><i></i><i></i><i></i></div></div>
+      <div class="name">You</div>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="meta"><span id="clock"></span><span class="sep">|</span><span id="sessionName">Session</span></div>
+  <div class="mid">
+    <div class="split"><button class="caret" id="micCaret" data-tip="Audio settings"><svg><use href="#i-caret"/></svg></button><button class="rb" id="mic" data-tip="Turn off microphone"><svg class="i"><use href="#i-mic"/></svg></button></div>
+    <div class="split"><button class="caret" id="camCaret" data-tip="Video settings"><svg><use href="#i-caret"/></svg></button><button class="rb" id="cam" data-tip="Turn off camera"><svg class="i"><use href="#i-cam"/></svg></button></div>
+    <button class="rb" id="reactBtn" data-tip="Send a reaction"><svg class="i"><use href="#i-mood"/></svg></button>
+    <button class="rb" id="ctrl" data-tip="Take control"><svg class="i"><use href="#i-pad"/></svg></button>
+    <button class="rb" id="moreBtn" data-tip="More options"><svg class="i"><use href="#i-more"/></svg></button>
+    <button class="rb leave" id="leave" data-tip="Leave call"><svg class="i"><use href="#i-end"/></svg></button>
+  </div>
+  <div class="right">
+    <button class="rb ghost" id="infoBtn" data-tip="Session details"><svg class="i"><use href="#i-info"/></svg></button>
+    <button class="rb ghost" id="peopleBtn" data-tip="Show everyone"><svg class="i"><use href="#i-people"/></svg><span class="badge" id="peopleCount">1</span></button>
+    <button class="rb ghost" id="chatBtn" data-tip="Chat with everyone"><svg class="i"><use href="#i-chat"/></svg><span class="dot hidden" id="chatDot"></span></button>
+  </div>
+</div>
+
+<!-- panels -->
+<aside class="panel hidden" id="infoPanel">
+  <header>Session details<button class="x" data-close><svg class="s"><use href="#i-close"/></svg></button></header>
+  <div class="body">
+    <div class="sub">Joining info</div>
+    <div class="joininfo" id="joinInfo"></div>
+    <button class="textbtn" id="copyInfo"><svg><use href="#i-copy"/></svg>Copy joining info</button>
+    <div class="sub" style="margin-top:24px">Controls</div>
+    <div style="font-size:14px;color:#5f6368">Click the game to take control. Press <b>Ctrl+Shift+X</b> to let go. Your keys only go to the game while it's outlined in blue.</div>
+  </div>
+</aside>
+<aside class="panel hidden" id="peoplePanel">
+  <header>People<button class="x" data-close><svg class="s"><use href="#i-close"/></svg></button></header>
+  <div class="body"><div class="sub">In the call</div><div id="peopleList"></div></div>
+</aside>
+<aside class="panel hidden" id="chatPanel">
+  <header>In-call messages<button class="x" data-close><svg class="s"><use href="#i-close"/></svg></button></header>
+  <div class="body" id="chatBody"><div class="notice">Messages can only be seen by people in the call and are deleted when the call ends.</div></div>
+  <form class="composer" id="composer"><input id="chatIn" placeholder="Send a message" autocomplete="off" maxlength="500"><button id="sendBtn" disabled data-tip="Send message"><svg class="s"><use href="#i-send"/></svg></button></form>
+</aside>
+
+<div class="menu hidden" id="menu"></div>
+<div class="reactbar hidden" id="reactbar"></div>
+<div class="floaters" id="floaters"></div>
+
+<div class="left hidden" id="leftScreen">
+  <h1>You left the session</h1>
+  <div class="row"><button class="pill tonal" id="rejoin">Rejoin</button></div>
+</div>
+
+<div class="snack fade" id="snack"></div>
 
 <script src="/play/peerjs.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const log = (m) => { $('status').textContent = m; console.log('[playlink]', m); };
 const hostId = location.hash.slice(1);
 const screen = $('screen');
-let conn = null, camStream = null, allowed = false, controlling = false;
+const EMOJI = ['💖', '👍', '🎉', '👏', '😂', '😮', '😢', '🤔', '👎'];
+const PALETTE = ['#5c6bc0', '#e8710a', '#1e8e3e', '#d93025', '#9334e6', '#12b5cb', '#e52592', '#f9ab00'];
+let peer = null, conn = null, camCall = null, camStream = null, allowed = false, controlling = false;
+let micOn = true, camOn = true, hostName = '', myName = '', hostState = { mic: true, cam: true }, leaving = false;
 
-if (!hostId) { $('join').innerHTML = '<h2>This link is missing its code.</h2><p>Ask for the full link again.</p>'; }
+// ---------- helpers ----------
+const fmtTime = (d = new Date()) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const initial = (n) => (n || '?').trim().charAt(0).toUpperCase() || '?';
+function colorFor(n) { let h = 0; for (const c of n || '?') h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function paintAv(el, name) { el.textContent = initial(name); el.style.background = colorFor(name); }
+function useIcon(btn, id) { btn.querySelector('use').setAttribute('href', '#' + id); }
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const send = (m) => { if (conn?.open) conn.send(m); };
+
+let snackTimer;
+function snack(msg, ms = 4000) {
+  console.log('[playlink]', msg);
+  const s = $('snack'); s.textContent = msg; s.classList.remove('fade');
+  clearTimeout(snackTimer); if (ms) snackTimer = setTimeout(() => s.classList.add('fade'), ms);
+}
+
+// ---------- own mic / cam ----------
+const realVideo = () => camStream?.getVideoTracks().find(t => !t.synthetic);
+function renderSelf() {
+  for (const [b, on, a, z, t1, t2] of [
+    [$('mic'), micOn, 'i-mic', 'i-mic-off', 'Turn off microphone', 'Turn on microphone'],
+    [$('pMic'), micOn, 'i-mic', 'i-mic-off', 'Turn off microphone', 'Turn on microphone'],
+    [$('cam'), camOn, 'i-cam', 'i-cam-off', 'Turn off camera', 'Turn on camera'],
+    [$('pCam'), camOn, 'i-cam', 'i-cam-off', 'Turn off camera', 'Turn on camera']]) {
+    b.classList.toggle('off', !on); useIcon(b, on ? a : z); b.dataset.tip = on ? t1 : t2;
+  }
+  const videoShown = camOn && !!realVideo();
+  $('selfTile').classList.toggle('micoff', !micOn);
+  $('selfTile').classList.toggle('camoff', !videoShown);
+  $('previewOff').classList.toggle('hidden', videoShown);
+  $('previewOff').textContent = realVideo() ? 'Camera is off' : 'Camera not available';
+  paintAv($('selfTile').querySelector('.av'), myName || 'You');
+  $('selfTile').querySelector('.name').textContent = myName ? myName + ' (You)' : 'You';
+  $('previewName').textContent = myName;
+  renderPeople();
+}
+function applyTracks() {
+  camStream?.getAudioTracks().forEach(t => t.enabled = micOn);
+  const v = realVideo(); if (v) v.enabled = camOn;
+  renderSelf();
+  send({ t: 'state', mic: micOn, cam: camOn && !!realVideo() });
+}
+for (const id of ['mic', 'pMic']) $(id).onclick = () => { micOn = !micOn; applyTracks(); };
+for (const id of ['cam', 'pCam']) $(id).onclick = () => { camOn = !camOn; applyTracks(); };
+
+function blankTrack() {
+  const c = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+  const g = c.getContext('2d'); g.fillStyle = '#3c4043'; g.fillRect(0, 0, 320, 180);
+  const t = c.captureStream(1).getVideoTracks()[0]; t.synthetic = true; return t;
+}
+async function getMedia() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch {
+    try { camStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { camStream = new MediaStream(); }
+  }
+  if (!camStream.getVideoTracks().length) camStream.addTrack(blankTrack());
+  $('preview').srcObject = camStream;
+  $('myCam').srcObject = camStream;
+  renderSelf();
+}
+const mediaReady = getMedia();
+
+// device switching (caret menus)
+async function switchDevice(kind, deviceId) {
+  const constraints = kind === 'audioinput'
+    ? { audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true } }
+    : { video: { deviceId: { exact: deviceId }, width: 1280, height: 720 } };
+  try {
+    const s = await navigator.mediaDevices.getUserMedia(constraints);
+    const nt = s.getTracks()[0];
+    const old = kind === 'audioinput' ? camStream.getAudioTracks()[0] : camStream.getVideoTracks()[0];
+    nt.enabled = kind === 'audioinput' ? micOn : camOn;
+    if (old) { camStream.removeTrack(old); old.stop(); }
+    camStream.addTrack(nt);
+    const senders = camCall?.peerConnection?.getSenders() || [];
+    const target = senders.find(x => x.track === old) || senders.find(x => x.track?.kind === nt.kind);
+    if (target) await target.replaceTrack(nt);
+    $('preview').srcObject = camStream; $('myCam').srcObject = camStream;
+    if (kind === 'audioinput') watchLevel(camStream, $('selfTile'), () => micOn);
+    applyTracks();
+    snack((kind === 'audioinput' ? 'Microphone' : 'Camera') + ' changed to ' + (nt.label || 'new device'));
+  } catch (e) { snack('Couldn\'t switch device: ' + e.name); }
+}
+async function deviceMenu(anchor, kind) {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === kind);
+  const cur = (kind === 'audioinput' ? camStream.getAudioTracks()[0] : realVideo())?.getSettings().deviceId;
+  const icon = kind === 'audioinput' ? 'i-mic' : 'i-cam';
+  openMenu(anchor, [{ head: kind === 'audioinput' ? 'Microphone' : 'Camera' },
+    ...(devs.length ? devs.map((d, i) => ({ label: d.label || (kind === 'audioinput' ? 'Microphone ' : 'Camera ') + (i + 1), icon: d.deviceId === cur ? 'i-check' : icon, sel: d.deviceId === cur, run: () => switchDevice(kind, d.deviceId) }))
+                 : [{ label: 'No devices found', icon }])]);
+}
+$('micCaret').onclick = (e) => { e.stopPropagation(); deviceMenu($('micCaret'), 'audioinput'); };
+$('camCaret').onclick = (e) => { e.stopPropagation(); deviceMenu($('camCaret'), 'videoinput'); };
+
+// ---------- menus / popovers ----------
+function openMenu(anchor, items) {
+  const m = $('menu');
+  m.innerHTML = '';
+  for (const it of items) {
+    if (it.head) { const h = document.createElement('h4'); h.textContent = it.head; m.appendChild(h); continue; }
+    if (it.hr) { m.appendChild(document.createElement('hr')); continue; }
+    const b = document.createElement('button');
+    b.innerHTML = `<svg><use href="#${it.icon}"/></svg><span></span>`;
+    b.querySelector('span').textContent = it.label;
+    if (it.sel) b.classList.add('sel');
+    b.onclick = () => { closeMenus(); it.run?.(); };
+    m.appendChild(b);
+  }
+  m.classList.remove('hidden');
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = Math.max(8, r.top - m.offsetHeight - 8) + 'px';
+}
+function closeMenus() { $('menu').classList.add('hidden'); $('reactbar').classList.add('hidden'); $('reactBtn').classList.remove('active'); }
+document.addEventListener('click', (e) => { if (!e.target.closest('#menu, #reactbar, .caret, #moreBtn, #reactBtn')) closeMenus(); });
+
+$('moreBtn').onclick = (e) => {
+  e.stopPropagation();
+  const tilesShown = !$('strip').classList.contains('hidden');
+  openMenu($('moreBtn'), [
+    { label: document.fullscreenElement ? 'Exit full screen' : 'Full screen', icon: 'i-full', run: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() },
+    { label: tilesShown ? 'Hide tiles' : 'Show tiles', icon: 'i-tiles', run: () => $('strip').classList.toggle('hidden') },
+    { hr: true },
+    { label: 'Copy joining info', icon: 'i-copy', run: copyLink },
+  ]);
+};
+
+// reactions
+for (const em of EMOJI) {
+  const b = document.createElement('button'); b.textContent = em; b.title = em;
+  b.onclick = () => { send({ t: 'react', emoji: em }); floatEmoji(em, 'You'); };
+  $('reactbar').appendChild(b);
+}
+$('reactBtn').onclick = (e) => {
+  e.stopPropagation();
+  const open = $('reactbar').classList.contains('hidden');
+  closeMenus();
+  $('reactbar').classList.toggle('hidden', !open); $('reactBtn').classList.toggle('active', open);
+};
+function floatEmoji(em, who) {
+  const f = document.createElement('div'); f.className = 'floater';
+  f.style.left = Math.round(Math.random() * 100) + 'px';
+  f.innerHTML = '<div class="e"></div><div class="n"></div>';
+  f.querySelector('.e').textContent = em; f.querySelector('.n').textContent = who;
+  $('floaters').appendChild(f); setTimeout(() => f.remove(), 3700);
+}
+
+// ---------- panels ----------
+const PANELS = { infoPanel: 'infoBtn', peoplePanel: 'peopleBtn', chatPanel: 'chatBtn' };
+function togglePanel(id) {
+  const opening = $(id).classList.contains('hidden');
+  for (const [p, b] of Object.entries(PANELS)) { $(p).classList.add('hidden'); $(b).classList.remove('active'); }
+  if (opening) { $(id).classList.remove('hidden'); $(PANELS[id]).classList.add('active'); }
+  $('room').classList.toggle('panel-open', opening);
+  if (opening && id === 'chatPanel') { $('chatDot').classList.add('hidden'); setTimeout(() => $('chatIn').focus(), 50); }
+}
+for (const [p, b] of Object.entries(PANELS)) $(b).onclick = () => togglePanel(p);
+document.querySelectorAll('[data-close]').forEach(x => x.onclick = () => togglePanel(x.closest('.panel').id));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || controlling) return;
+  closeMenus();
+  const open = Object.keys(PANELS).find(p => !$(p).classList.contains('hidden'));
+  if (open) togglePanel(open);
+});
+
+function renderPeople() {
+  const rows = [{ name: myName || 'You', tag: '(You)', mic: micOn }];
+  if (hostName && conn?.open) rows.unshift({ name: hostName, tag: 'Host', mic: hostState.mic });
+  $('peopleList').innerHTML = rows.map(r => `<div class="person"><div class="av" style="background:${colorFor(r.name)}">${esc(initial(r.name))}</div><div class="nm">${esc(r.name)}<small>${r.tag}</small></div><svg><use href="#${r.mic ? 'i-mic' : 'i-mic-off'}"/></svg></div>`).join('');
+  $('peopleCount').textContent = rows.length;
+}
+
+// chat
+$('chatIn').oninput = () => { $('sendBtn').disabled = !$('chatIn').value.trim(); };
+$('composer').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('chatIn').value.trim(); if (!text) return;
+  send({ t: 'chat', text }); addMsg('You', text);
+  $('chatIn').value = ''; $('sendBtn').disabled = true;
+};
+function addMsg(who, text) {
+  const d = document.createElement('div'); d.className = 'msg';
+  d.innerHTML = '<div class="hd"></div><div class="tx"></div>';
+  d.querySelector('.hd').textContent = who;
+  const t = document.createElement('span'); t.textContent = fmtTime(); d.querySelector('.hd').appendChild(t);
+  d.querySelector('.tx').textContent = text;
+  $('chatBody').appendChild(d); $('chatBody').scrollTop = 1e9;
+}
+
+function joinUrl() { return location.href; }
+async function copyLink() { try { await navigator.clipboard.writeText(joinUrl()); snack('Joining info copied to clipboard'); } catch { snack('Couldn\'t copy. Select the link in Session details.'); } }
+$('copyInfo').onclick = copyLink;
+$('joinInfo').textContent = joinUrl();
+
+// ---------- pre-join: who's here ----------
+$('nameIn').value = localStorage.getItem('playlinkName') || '';
+myName = $('nameIn').value.trim();
+$('nameIn').oninput = () => { myName = $('nameIn').value.trim(); renderSelf(); };
+$('nameIn').onkeydown = (e) => { if (e.key === 'Enter') $('joinBtn').click(); };
+
+function setHostName(n) {
+  hostName = n || 'Host';
+  document.title = hostName + "'s session – PlayLink";
+  $('sessionName').textContent = hostName + "'s session";
+  $('hostTile').querySelector('.name').textContent = hostName;
+  paintAv($('hostTile').querySelector('.av'), hostName);
+  $('stageLabel').querySelector('span').textContent = hostName + ' (Presentation)';
+}
+function peek() {
+  if (!hostId) {
+    $('lobbyTitle').textContent = 'Check your link';
+    $('whoHere').textContent = 'This link is missing its session code. Ask for it again.';
+    $('joinBtn').disabled = true; return;
+  }
+  const p = new Peer();
+  const giveUp = setTimeout(() => { $('whoHere').textContent = "This session hasn't started yet"; try { p.destroy(); } catch {} }, 9000);
+  p.on('error', (e) => { if (e.type === 'peer-unavailable') { clearTimeout(giveUp); $('whoHere').textContent = "This session hasn't started yet"; try { p.destroy(); } catch {} } });
+  p.on('open', () => {
+    const c = p.connect(hostId, { metadata: { peek: true } });
+    c.on('data', (d) => {
+      if (d.t !== 'hello') return;
+      clearTimeout(giveUp);
+      setHostName(d.name);
+      const w = $('whoHere'); w.innerHTML = '<div class="av"></div><span></span>';
+      paintAv(w.querySelector('.av'), hostName);
+      w.querySelector('span').textContent = d.friendInCall ? 'Someone else is already playing with ' + hostName : hostName + ' is in this session';
+      setTimeout(() => { try { p.destroy(); } catch {} }, 300);
+    });
+  });
+}
+peek();
 
 $('joinBtn').onclick = async () => {
-  $('join').remove();
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: { echoCancellation: true, noiseSuppression: true } });
-  } catch {
-    try { camStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { camStream = new MediaStream(); }
-  }
-  if (!camStream.getVideoTracks().length) {
-    const c = Object.assign(document.createElement('canvas'), { width: 320, height: 240 });
-    const g = c.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, 320, 240);
-    camStream.addTrack(c.captureStream(1).getVideoTracks()[0]);
-  }
-  $('myCam').srcObject = camStream;
+  myName = $('nameIn').value.trim() || 'Guest';
+  localStorage.setItem('playlinkName', myName);
+  $('joinBtn').disabled = true; $('joinBtn').textContent = 'Joining…';
+  await mediaReady;
+  applyTracks();
+  $('lobby').classList.add('hidden');
+  watchLevel(camStream, $('selfTile'), () => micOn);
   connect();
 };
 
+// ---------- connection ----------
 function connect() {
-  log('Connecting...');
-  const peer = new Peer();
-  peer.on('error', (e) => log('Connection error: ' + e.type + (e.type === 'peer-unavailable' ? ' (host is not running)' : '')));
+  peer = new Peer();
+  peer.on('error', (e) => snack(e.type === 'peer-unavailable' ? "The session isn't running. Ask " + (hostName || 'the host') + ' to start it, then rejoin.' : 'Connection problem (' + e.type + ')', 0));
   peer.on('open', () => {
     conn = peer.connect(hostId, { reliable: true });
     conn.on('open', () => {
-      log('Connected. Waiting for the game...');
-      const call = peer.call(hostId, camStream, { metadata: { kind: 'cam' } });
-      call.on('stream', (s) => { $('hostCam').srcObject = s; });
+      send({ t: 'hello', name: myName });
+      send({ t: 'state', mic: micOn, cam: camOn && !!realVideo() });
+      camCall = peer.call(hostId, camStream, { metadata: { kind: 'cam' } });
+      camCall.on('stream', (s) => { $('hostCam').srcObject = s; watchLevel(s, $('hostTile')); });
+      renderPeople();
     });
-    conn.on('data', (d) => {
-      if (d.t === 'control') { allowed = d.allowed; if (!allowed) setControl(false); updateCtrlBtn(); log(allowed ? 'Click the game to start controlling.' : 'Host turned off your controls.'); }
-      if (d.t === 'busy') log('Someone else is already connected.');
-    });
-    conn.on('close', () => { setControl(false); log('Disconnected. Reload the page to rejoin.'); });
+    conn.on('data', onData);
+    conn.on('close', () => { setControl(false); if (!leaving) { $('leftScreen').querySelector('h1').textContent = 'The session ended'; $('leftScreen').classList.remove('hidden'); } });
   });
   peer.on('call', (call) => {
     if (call.metadata?.kind !== 'screen') return;
     call.answer();
     call.on('stream', (s) => {
       screen.srcObject = s;
-      screen.play().catch(() => { screen.muted = true; screen.play(); log('Click anywhere to turn on game sound.'); });
+      $('waiting').classList.add('hidden'); $('stageLabel').classList.remove('hidden');
+      screen.play().catch(() => { screen.muted = true; screen.play(); snack('Click the game to turn on its sound', 6000); });
     });
   });
 }
 
-// ---------- control ----------
-function send(m) { if (conn?.open && allowed && controlling) conn.send(m); }
-function updateCtrlBtn() {
-  $('ctrl').textContent = !allowed ? 'Controls off' : controlling ? 'Controlling (Ctrl+Shift+X to stop)' : 'Click game to control';
-  $('ctrl').classList.toggle('on', controlling);
+function onData(d) {
+  switch (d.t) {
+    case 'hello': setHostName(d.name); snack('You joined ' + hostName + "'s session"); renderPeople(); break;
+    case 'state':
+      hostState = d;
+      $('hostTile').classList.toggle('micoff', !d.mic);
+      $('hostTile').classList.toggle('camoff', !d.cam);
+      renderPeople(); break;
+    case 'control':
+      allowed = d.allowed; if (!allowed) setControl(false);
+      renderCtrl();
+      snack(allowed ? 'You can control the game. Click it to start.' : hostName + ' turned off your controls'); break;
+    case 'chat':
+      addMsg(hostName, String(d.text).slice(0, 500));
+      if ($('chatPanel').classList.contains('hidden')) { $('chatDot').classList.remove('hidden'); snack(hostName + ': ' + String(d.text).slice(0, 80)); }
+      break;
+    case 'react': if (EMOJI.includes(d.emoji)) floatEmoji(d.emoji, hostName); break;
+    case 'busy': snack('Someone else is already playing in this session.', 0); break;
+  }
 }
-function setControl(on) {
-  if (!on && controlling && conn?.open) conn.send({ t: 'release' });
-  controlling = on && allowed;
+
+// ---------- speaking indicator ----------
+let actx;
+const watchers = new WeakMap();
+function watchLevel(stream, tile, enabled = () => true) {
+  if (!stream.getAudioTracks().length) return;
+  actx = actx || new AudioContext();
+  clearInterval(watchers.get(tile));
+  const an = actx.createAnalyser(); an.fftSize = 512;
+  actx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize), bars = tile.querySelectorAll('.bars i');
+  watchers.set(tile, setInterval(() => {
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v;
+    const lvl = Math.sqrt(s / buf.length), on = enabled() && lvl > 0.02;
+    tile.classList.toggle('speaking', on);
+    if (on) bars.forEach((b, i) => b.style.height = Math.min(14, 4 + lvl * (i === 1 ? 160 : 110) * (0.7 + Math.random() * 0.6)) + 'px');
+  }, 100));
+}
+
+// ---------- remote control ----------
+const sendInput = (m) => { if (conn?.open && allowed && controlling) conn.send(m); };
+function renderCtrl() {
+  const b = $('ctrl');
+  b.classList.toggle('active', controlling);
+  b.style.opacity = allowed ? '' : '.5';
+  b.dataset.tip = !allowed ? 'Controls are off' : controlling ? 'Stop controlling (Ctrl+Shift+X)' : 'Take control';
   $('stage').classList.toggle('control', controlling);
+}
+const pressed = new Set();
+function setControl(on) {
+  const was = controlling;
+  if (!on && controlling && conn?.open) conn.send({ t: 'release' });
+  if (!on) pressed.clear();
+  controlling = on && allowed;
   if (controlling) screen.focus();
-  updateCtrlBtn();
+  if (controlling && !was) snack("You're controlling the game. Press Ctrl+Shift+X to stop.");
+  renderCtrl();
 }
 $('ctrl').onclick = () => setControl(!controlling);
 
-// Map a mouse position on the <video> to 0..1 inside the actual picture (object-fit: contain leaves bars).
 function norm(ev) {
   const r = screen.getBoundingClientRect();
   const vw = screen.videoWidth || 16, vh = screen.videoHeight || 9;
-  const scale = Math.min(r.width / vw, r.height / vh);
-  const w = vw * scale, h = vh * scale;
-  const left = r.left + (r.width - w) / 2, top = r.top + (r.height - h) / 2;
-  return { x: (ev.clientX - left) / w, y: (ev.clientY - top) / h };
+  const sc = Math.min(r.width / vw, r.height / vh), w = vw * sc, h = vh * sc;
+  return { x: (ev.clientX - (r.left + (r.width - w) / 2)) / w, y: (ev.clientY - (r.top + (r.height - h) / 2)) / h };
 }
 const inside = (p) => p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+const clamp = (p) => ({ x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) });
 const mods = (e) => ({ alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey });
 
 screen.addEventListener('mousedown', (e) => {
-  if (screen.muted) { screen.muted = false; }
+  if (screen.muted) screen.muted = false;
   if (!controlling) { if (allowed) setControl(true); else return; }
   const p = norm(e); if (!inside(p)) return;
-  e.preventDefault(); screen.focus();
-  send({ t: 'm', type: 'down', ...p, button: e.button, buttons: e.buttons, clicks: e.detail || 1, ...mods(e) });
+  e.preventDefault(); screen.focus(); closeMenus();
+  pressed.add(e.button);
+  sendInput({ t: 'm', type: 'down', ...p, button: e.button, buttons: e.buttons, clicks: e.detail || 1, ...mods(e) });
 });
 window.addEventListener('mouseup', (e) => {
-  if (!controlling) return;
-  const p = norm(e);
-  send({ t: 'm', type: 'up', x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)), button: e.button, buttons: e.buttons, clicks: e.detail || 1, ...mods(e) });
+  if (!controlling || !pressed.has(e.button)) return;   // only release what the game saw pressed
+  pressed.delete(e.button);
+  sendInput({ t: 'm', type: 'up', ...clamp(norm(e)), button: e.button, buttons: e.buttons, clicks: e.detail || 1, ...mods(e) });
 });
 let pendingMove = null;
 screen.addEventListener('mousemove', (e) => {
   if (!controlling) return;
   const p = norm(e); if (!inside(p)) return;
-  if (!pendingMove) requestAnimationFrame(() => { send(pendingMove); pendingMove = null; });
+  if (!pendingMove) requestAnimationFrame(() => { sendInput(pendingMove); pendingMove = null; });
   pendingMove = { t: 'm', type: 'move', ...p, buttons: e.buttons, ...mods(e) };
 });
 screen.addEventListener('wheel', (e) => {
   if (!controlling) return;
   e.preventDefault();
-  const p = norm(e);
-  send({ t: 'm', type: 'wheel', ...p, dx: e.deltaX, dy: e.deltaY, ...mods(e) });
+  sendInput({ t: 'm', type: 'wheel', ...norm(e), dx: e.deltaX, dy: e.deltaY, ...mods(e) });
 }, { passive: false });
 screen.addEventListener('contextmenu', (e) => { if (controlling) e.preventDefault(); });
 
+// keys go to the game only while controlling and not typing in chat
+const typingInUI = (e) => e.target.closest?.('input, textarea');
 const keyMsg = (e, type) => ({ t: 'k', type, key: e.key, code: e.code, keyCode: e.keyCode, loc: e.location, repeat: e.repeat, ...mods(e) });
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyX') { e.preventDefault(); setControl(false); return; }
-  if (!controlling) return;
-  if (e.key === 'F11' || e.key === 'F5' || e.key === 'F12') return;
+  if (!controlling || typingInUI(e)) return;
+  if (['F5', 'F11', 'F12'].includes(e.key)) return;
   e.preventDefault();
-  send(keyMsg(e, 'down'));
+  sendInput(keyMsg(e, 'down'));
 });
 window.addEventListener('keyup', (e) => {
-  if (!controlling) return;
+  if (!controlling || typingInUI(e)) return;
   e.preventDefault();
-  send(keyMsg(e, 'up'));
+  sendInput(keyMsg(e, 'up'));
 });
-// If the friend alt-tabs away, let go of every held key so nothing gets stuck.
-window.addEventListener('blur', () => { if (controlling && conn?.open) conn.send({ t: 'release' }); });
+window.addEventListener('blur', () => { if (controlling && conn?.open) conn.send({ t: 'release' }); pressed.clear(); });
+// typing in chat stops control so keys don't leak into the game
+$('chatIn').addEventListener('focus', () => { if (controlling) setControl(false); });
 
-// ---------- call buttons ----------
-$('mute').onclick = () => { const t = camStream?.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('mute').textContent = t.enabled ? 'Mute mic' : 'Unmute mic'; };
-$('camBtn').onclick = () => { const t = camStream?.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('camBtn').textContent = t.enabled ? 'Camera off' : 'Camera on'; };
-$('hideCams').onclick = () => { const c = $('cams'); c.hidden = !c.hidden; $('hideCams').textContent = c.hidden ? 'Show cams' : 'Hide cams'; };
-$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-updateCtrlBtn();
+// ---------- bar ----------
+const tick = () => { $('clock').textContent = fmtTime(); };
+tick(); setInterval(tick, 5000);
+$('leave').onclick = () => {
+  leaving = true; setControl(false);
+  try { peer?.destroy(); } catch {}
+  camStream?.getTracks().forEach(t => t.stop());
+  $('leftScreen').querySelector('h1').textContent = 'You left the session';
+  $('leftScreen').classList.remove('hidden');
+};
+$('rejoin').onclick = () => location.reload();
+renderCtrl(); renderSelf();
 </script>
 </body>
 </html>
